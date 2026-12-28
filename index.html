@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Gaming</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d20;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:20px;background:linear-gradient(120deg,#5b16b9,#e91e63);
+}
+h1{margin:5px;font-size:32px}
+.subtitle{color:#ffe8ff}
+.hidden{display:none!important}
+.container{padding:16px;max-width:850px;margin:auto}
+.card{
+ background:#151d39;border:1px solid #38436b;
+ border-radius:18px;padding:18px;margin:14px 0;
+}
+input{
+ padding:14px;border-radius:10px;border:0;
+ width:90%;max-width:320px;font-size:16px;margin:8px;
+}
+button{
+ border:0;border-radius:12px;padding:13px 17px;
+ margin:6px;background:#713cff;color:white;
+ font-weight:bold;font-size:15px;cursor:pointer;
+}
+button:active{transform:scale(.94)}
+button:hover{filter:brightness(1.2)}
+.gamebtn{background:#172d52;border:1px solid #536ba5}
+#character{
+ font-size:75px;animation:bounce 1.5s infinite;
+ display:inline-block;
+}
+@keyframes bounce{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-15px) rotate(5deg)}
+}
+@keyframes glow{
+ 0%,100%{box-shadow:0 0 5px #7d3cff}
+ 50%{box-shadow:0 0 22px #ff36b8}
+}
+.big{font-size:25px;font-weight:bold;margin:18px}
+#gameArea{
+ min-height:130px;padding:15px;background:#101a35;
+ border-radius:15px;margin:12px 0;
+}
+#message{color:#ffe36e;font-size:18px;min-height:28px}
+#gameButtons{display:flex;flex-wrap:wrap;justify-content:center}
+#gameButtons button{min-width:90px}
+#search{width:95%}
+.badge{color:#ffda65}
+.celebrate{font-size:45px;animation:bounce .5s infinite}
+footer{padding:25px;color:#9ba9d0}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🎮 LUCKY GAMING 🎮</h1>
+ <div class="subtitle">Play • Enjoy • Have Fun!</div>
+</header>
+
+<div class="container">
+
+<section id="login" class="card">
+ <div id="character">🦊</div>
+ <h2>Welcome Player!</h2>
+ <p>Apna gaming username likho</p>
+ <input id="username" maxlength="18" placeholder="Your username">
+ <br>
+ <button onclick="loginPlayer()">🚀 START</button>
+</section>
+
+<section id="home" class="hidden">
+ <div class="card">
+  <div id="character">🐼</div>
+  <h2>Welcome, <span id="playerName"></span>!</h2>
+  <p>⭐ Total Points: <b id="total">0</b></p>
+  <button onclick="soundToggle()" id="soundBtn">🔊 Sound ON</button>
+  <button onclick="showBoard()">🏆 Leaderboard</button>
+ </div>
+
+ <input id="search" placeholder="🔎 Search games..." oninput="renderGames()">
+
+ <div id="categories">
+  <button onclick="filter='All';renderGames()">All</button>
+  <button onclick="filter='Football';renderGames()">⚽ Football</button>
+  <button onclick="filter='Cricket';renderGames()">🏏 Cricket</button>
+  <button onclick="filter='Racing';renderGames()">🏎️ Racing</button>
+  <button onclick="filter='Cartoon';renderGames()">🐻 Cartoon</button>
+  <button onclick="filter='Puzzle';renderGames()">🧩 Puzzle</button>
+  <button onclick="filter='Arcade';renderGames()">🕹️ Arcade</button>
+  <button onclick="filter='Sports';renderGames()">🏅 Sports</button>
+  <button onclick="filter='Fun';renderGames()">🎉 Fun</button>
+ </div>
+
+ <div id="games"></div>
+</section>
+
+<section id="play" class="hidden">
+ <div class="card">
+  <div id="gameCharacter" style="font-size:65px">🦊</div>
+  <h2 id="gameTitle">Game</h2>
+  <div class="badge">⭐ Points: <span id="score">0</span></div>
+  <div id="gameArea"></div>
+  <div id="message"></div>
+  <div id="gameButtons"></div>
+  <button onclick="backHome()">🏠 HOME</button>
+ </div>
+</section>
+
+<section id="board" class="hidden">
+ <div class="card">
+  <h2>🏆 TOP PLAYERS</h2>
+  <div id="boardList"></div>
+  <button onclick="backHome()">🏠 HOME</button>
+ </div>
+</section>
+
+</div>
+
+<footer>Lucky Gaming © Free Mini Games</footer>
+
+<script>
+let player="";
+let total=0;
+let currentScore=0;
+let sound=true;
+let filter="All";
+let timer=null;
+let boardData=JSON.parse(localStorage.getItem("luckyBoard")||"[]");
+
+const gameList=[
+["⚽ Penalty Kick","Football"],["⚽ Goal Challenge","Football"],
+["🥅 Goal Keeper","Football"],["⚽ Football Quiz","Football"],
+["🏃 Football Sprint","Football"],["⚽ Ball Tap","Football"],
+["🏆 Football Memory","Football"],["⚽ Quick Goal","Football"],
+["🥅 Target Goal","Football"],["⚽ Football Math","Football"],
+
+["🏏 Cricket Hit","Cricket"],["🏏 Cricket Quiz","Cricket"],
+["🏏 Run Challenge","Cricket"],["🏏 Six Challenge","Cricket"],
+["🏏 Wicket Keeper","Cricket"],["🏏 Cricket Memory","Cricket"],
+["🏏 Batting Tap","Cricket"],["🏏 Score Guess","Cricket"],
+["🏏 Fast Bowler Quiz","Cricket"],["🏏 Super Over","Cricket"],
+
+["🏎️ Car Racing","Racing"],["🚗 Speed Tap","Racing"],
+["🏁 Racing Quiz","Racing"],["🚙 Dodge Challenge","Racing"],
+["🏎️ Racing Memory","Racing"],
+
+["🐼 Panda Adventure","Cartoon"],["🦊 Fox Challenge","Cartoon"],
+["🐸 Frog Jump","Cartoon"],["🐵 Monkey Fun","Cartoon"],
+["🐻 Bear Quiz","Cartoon"],
+
+["🧩 Number Puzzle","Puzzle"],["🧠 Memory Master","Puzzle"],
+["🔢 Math Challenge","Puzzle"],["🎨 Color Match","Puzzle"],
+["🔤 Word Quiz","Puzzle"],
+
+["🕹️ Tap Master","Arcade"],["⭐ Star Catcher","Arcade"],
+["🎯 Target Tap","Arcade"],["⚡ Quick Reaction","Arcade"],
+["🔵 Color Tap","Arcade"],
+
+["🏀 Basketball Quiz","Sports"],["🎾 Tennis Challenge","Sports"],
+["🏐 Volleyball Quiz","Sports"],["🏓 Table Tennis","Sports"],
+["🏃 Running Challenge","Sports"],
+
+["🎲 Lucky Number","Fun"],["✂️ Rock Paper Scissors","Fun"],
+["🔮 Guess The Number","Fun"],["🧮 Quick Maths","Fun"],
+["🎵 Sound Memory","Fun"]
+];
+
+function show(id){
+ ["login","home","play","board"].forEach(x=>
+ document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function loginPlayer(){
+ let n=document.getElementById("username").value.trim();
+ if(!n){alert("Please enter a username!");return}
+ player=n;
+ total=Number(localStorage.getItem("lucky_"+player)||0);
+ document.getElementById("playerName").textContent=player;
+ updateTotal();
+ show("home");
+ renderGames();
+}
+
+function updateTotal(){
+ document.getElementById("total").textContent=total;
+ localStorage.setItem("lucky_"+player,total);
+}
+
+function soundToggle(){
+ sound=!sound;
+ document.getElementById("soundBtn").textContent=
+ sound?"🔊 Sound ON":"🔇 Sound OFF";
+}
+
+function beep(freq=500){
+ if(!sound)return;
+ try{
+ let ctx=new(window.AudioContext||window.webkitAudioContext)();
+ let osc=ctx.createOscillator();
+ let gain=ctx.createGain();
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.frequency.value=freq;
+ gain.gain.value=.08;
+ osc.start();
+ osc.stop(ctx.currentTime+.15);
+ }catch(e){}
+}
+
+function renderGames(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let box=document.getElementById("games");
+ box.innerHTML="";
+ gameList.forEach((g,i)=>{
+ if((filter==="All"||filter===g[1])&&g[0].toLowerCase().includes(q)){
+ let b=document.createElement("button");
+ b.className="gamebtn";
+ b.innerHTML=g[0]+"<br><small>"+g[1]+"</small>";
+ b.onclick=()=>startGame(i);
+ box.appendChild(b);
+ }
+ });
+}
+
+function area(){return document.getElementById("gameArea")}
+function controls(){return document.getElementById("gameButtons")}
+
+function say(t){
+ document.getElementById("message").textContent=t;
+}
+
+function btn(text,fn){
+ let b=document.createElement("button");
+ b.textContent=text;
+ b.onclick=()=>{beep();fn()};
+ controls().appendChild(b);
+}
+
+function addScore(n){
+ currentScore+=n;
+ document.getElementById("score").textContent=currentScore;
+}
+
+function startGame(i){
+ clearTimeout(timer);
+ clearInterval(timer);
+ currentScore=0;
+ document.getElementById("score").textContent="0";
+ document.getElementById("gameTitle").textContent=gameList[i][0];
+ document.getElementById("message").textContent="";
+ controls().innerHTML="";
+ area().innerHTML="";
+ let chars=["🦊","🐼","🐸","🐵","🐻","🐯","🐰"];
+ document.getElementById("gameCharacter").textContent=chars[i%chars.length];
+ show("play");
+ beep(700);
+ playMiniGame(i);
+}
+
+function finish(msg){
+ clearTimeout(timer);
+ clearInterval(timer);
+ say(msg);
+ area().innerHTML='<div class="celebrate">🎉🏆🎊</div><h2>Well Done!</h2>';
+ addScore(0);
+ if(currentScore>0){
+ total+=currentScore;
+ updateTotal();
+ boardData.push({name:player,game:document.getElementById("gameTitle").textContent,score:currentScore});
+ boardData.sort((a,b)=>b.score-a.score);
+ boardData=boardData.slice(0,10);
+ localStorage.setItem("luckyBoard",JSON.stringify(boardData));
+ }
+ beep(850);
+}
+
+function playMiniGame(i){
+ let type=i%12;
+
+ if(type===0){
+ area().innerHTML='<div class="big">Tap the ball 10 times! ⚽</div>';
+ let count=0;
+ btn("⚽ KICK!",()=>{
+ count++;addScore(1);
+ say("Goals: "+count+"/10");
+ if(count>=10)finish("Amazing Goal Scorer!");
+ });
+ }
+ else if(type===1){
+ let n=Math.floor(Math.random()*9)+1;
+ area().innerHTML='<div class="big">What is '+n+' + '+(n+2)+'?</div>';
+ [n+n+2,n+n+3,n+n+4].forEach(x=>btn(x,()=>x===n+n+2?(addScore(5),finish("Correct Answer!")):say("Try again!")));
+ }
+ else if(type===2){
+ area().innerHTML='<div class="big">Tap the button 8 times!</div>';
+ let c=0;
+ btn("TAP!",()=>{c++;addScore(1);say(c+"/8");if(c===8)finish("Tap Champion!")});
+ }
+ else if(type===3){
+ let secret=Math.floor(Math.random()*10)+1;
+ area().innerHTML='<div class="big">Guess a number from 1 to 10</div><input id="guess" type="number" min="1" max="10">';
+ btn("GUESS",()=>{
+ let v=Number(document.getElementById("guess").value);
+ if(v===secret){addScore(10);finish("You guessed it!")}
+ else say(v<secret?"Try higher!":"Try lower!");
+ });
+ }
+ else if(type===4){
+ let colors=["🔴 Red","🔵 Blue","🟢 Green","🟡 Yellow"];
+ let target=colors[Math.floor(Math.random()*4)];
+ area().innerHTML='<div class="big">Choose '+target+'</div>';
+ colors.sort(()=>Math.random()-.5).forEach(c=>
+ btn(c,()=>c===target?(addScore(5),finish("Perfect Match!")):say("Try again!")));
+ }
+ else if(type===5){
+ area().innerHTML='<div class="big">Remember this sequence:<br>🐼 🦊 🐸</div>';
+ timer=setTimeout(()=>{
+ area().innerHTML='<div class="big">Which animal was in the middle?</div>';
+ ["🐼","🦊","🐸","🐻"].forEach(x=>btn(x,()=>x==="🦊"?(addScore(5),finish("Great Memory!")):finish("Good Try!")));
+ },1800);
+ }
+ else if(type===6){
+ let count=0;
+ area().innerHTML='<div class="big">Catch 7 stars! ⭐</div>';
+ btn("⭐ CATCH",()=>{count++;addScore(2);say("Stars: "+count+"/7");if(count===7)finish("Star Collector!")});
+ }
+ else if(type===7){
+ area().innerHTML='<div class="big">Choose the bigger number: 8 or 5?</div>';
+ btn("8",()=>{addScore(5);finish("Correct!")});
+ btn("5",()=>finish("Try Again!"));
+ }
+ else if(type===8){
+ let seq=["🐸","🦊","🐼","🐻"];
+ area().innerHTML='<div class="big">Remember: 🐸 🦊 🐼 🐻</div>';
+ timer=setTimeout(()=>{
+ area().innerHTML='<div class="big">Which was first?</div>';
+ seq.forEach(x=>btn(x,()=>x==="🐸"?(addScore(5),finish("Memory Master!")):finish("Nice Try!")));
+ },1800);
+ }
+ else if(type===9){
+ let a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;
+ area().innerHTML='<div class="big">'+a+' × '+b+' = ?</div>';
+ [a*b,a*b+2,a*b-1].forEach(x=>btn(x,()=>x===a*b?(addScore(5),finish("Math Star!")):finish("Try Again!")));
+ }
+ else if(type===10){
+ let moves=["Rock","Paper","Scissors"];
+ area().innerHTML='<div class="big">Choose your move!</div>';
+ moves.forEach(x=>btn(x,()=>{
+ let cpu=moves[Math.floor(Math.random()*3)];
+ if(x===cpu){say("Draw! Computer chose "+cpu);return}
+ let win=(x==="Rock"&&cpu==="Scissors")||(x==="Paper"&&cpu==="Rock")||(x==="Scissors"&&cpu==="Paper");
+ if(win){addScore(5);finish("You win! Computer chose "+cpu)}
+ else finish("Computer wins! It chose "+cpu);
+ }));
+ }
+ else{
+ let c=0;
+ area().innerHTML='<div class="big">Quick Challenge! Reach 10 points!</div>';
+ btn("🚀 GO!",()=>{c++;addScore(1);say("Points: "+c);if(c>=10)finish("Super Player!")});
+ }
+}
+
+function backHome(){
+ clearTimeout(timer);clearInterval(timer);
+ show("home");
+}
+
+function showBoard(){
+ let list=boardData.length?
+ boardData.map((x,i)=>"<p>"+(i+1)+". 🏆 "+x.name+" — "+x.score+" points</p>").join("")
+ :"<p>No scores yet. Play a game!</p>";
+ document.getElementById("boardList").innerHTML=list;
+ show("board");
+}
+</script>
+</body>
+</html>
